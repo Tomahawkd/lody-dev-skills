@@ -53,7 +53,7 @@ lody-dev-skills/
 | `lody-architecture` | 整体技术方案设计与实现架构一致性独立审查 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
 | `lody-coder` | 按明确指派实现功能、修复缺陷与关联位置同步检查 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
 | `lody-tester` | 验证方案设计、测试编写与独立执行验收 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
-| `lody-reviewer` | 正确性、安全性与回归风险的独立只读审查 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
+| `lody-reviewer` | 正确性与回归风险的独立只读审查（附带低优先级安全检查） | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
 | `lody-documentor` | 仓库正式文档编写维护、独立只读审阅与最终验收后的归档清理 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
 | `lody-explorer` | 快速只读代码与资料检索取证 | `expression-and-handoff`、`lody-orchestration` |
 
