@@ -35,15 +35,15 @@
 | 发起方 | 目标角色 | `useCurrentSessionAsParent` | `workContext` | 规则说明 |
 |---|---|---|---|---|
 | `orchestrator` | `planner` | **必须显式传入 `false`** | **必须显式传入**（省略会退化为无项目代码的 `chat` 目录） | 作为侧边列表根会话创建，使 `planner` 可以在其下创建子页签。同一台机器上串行或写入范围完全无交集的子任务组传 `{ kind: "local", projectId, worktree: false }`；同一台机器上多组并行且可能存在写入或构建干扰时传 `{ kind: "local", projectId, worktree: true, branch }`；GitHub 仓库或跨机器项目传对应的 `github` 或目标机器的 `local` 配置 |
-| `orchestrator` | 直属 `architecture` / `explorer` / `tester` / `reviewer` / `documentor` | 同一台机器共享当前目录时统一传入 `true` | 子页签模式下**禁止传入** | 作为当前 `orchestrator` 的子页签创建，自动共享当前项目目录与未提交改动 |
-| `planner` | 组内 `coder` / `tester` / `reviewer` / `architecture` / `documentor` / `explorer` | 同一台机器执行时**必须传入 `true`** | 子页签模式下**禁止传入** | `planner` 必须先确认自身是侧边列表根会话；如果发现自身被错误创建为子页签（无法再嵌套创建子页签），必须立即报错说明限制并停止派发，不得退回到无项目上下文的会话或自行修改代码绕过 |
+| `orchestrator` | 直属 `architecture` / `explorer` / `tester` / `reviewer`，以及整体验收通过后合入前直属 `coder` / `documentor` | 同一台机器共享当前目录时统一传入 `true` | 子页签模式下**禁止传入** | 作为当前 `orchestrator` 的子页签创建，自动共享当前项目目录与未提交改动；`documentor` 仅在整体验收后合入前派发，其他阶段不调用 |
+| `planner` | 组内 `coder` / `tester` / `reviewer` / `architecture` / `explorer` | 同一台机器执行时**必须传入 `true`** | 子页签模式下**禁止传入** | `planner` 必须先确认自身是侧边列表根会话；如果发现自身被错误创建为子页签（无法再嵌套创建子页签），必须立即报错说明限制并停止派发，不得退回到无项目上下文的会话或自行修改代码绕过 |
 
-- `orchestrator` 禁止直接调用 `coder` 开发或修复业务功能，禁止递归创建 `orchestrator`。
-- `planner` 禁止创建 `planner` 或 `orchestrator`。
+- `orchestrator` 在开发与验收阶段禁止直接调用 `coder` 开发或修复业务功能（仅允许在整体验收通过后、合入之前的收尾阶段直接派发 `coder` 与 `documentor` 做清理和文档整理），其他阶段不调用 `documentor`，禁止递归创建 `orchestrator`。
+- `planner` 禁止创建 `planner`、`orchestrator` 或 `documentor`。
 
 ### 2. 新建会话与复用会话
 
-- **新建会话（`lody_session_create`）**：新的独立业务子任务组、新的独立实现批次、新一轮正式返工、首次独立审查（包含 `documentor` 的独立只读审阅）或新范围的代码调查。
+- **新建会话（`lody_session_create`）**：新的独立业务子任务组、新的独立实现批次、新一轮正式返工、首次独立审查、新范围的代码调查，或整体验收后合入前的 `coder` / `documentor` 收尾清理与文档整理会话。
 - **复用会话（`lody_session_chat`）**：向已有 `planner` 下达全局裁定、恢复执行或补充澄清；在同一指派内对已有子页签做澄清、行级小幅修改或针对本轮修复的复查。
 - 编排角色必须持续维护“子任务组或任务项与 `sessionId` 的对应记录”，避免重复创建或重复派发。
 
@@ -61,7 +61,7 @@
    - **收到组级验收通过**：核对交付范围与关键证据、登记到任务主文档，并按依赖推进后续子任务组或进入整体验收；若当前回合是由 `planner` 主动 `lody_session_chat` 触发，处理完毕后正常结束本回合即可，不再向该 `planner` 发送纯确认消息。
    - **收到升级报告（由 `planner` 主动 `lody_session_chat` 触发）**：
      - 如果当前回合内即可直接作出全局裁定：直接在本回合回复中输出裁定结论与任务主文档更新说明，系统会自动将其返回给 `planner`，**严禁在当前回合内反向调用 `lody_session_chat`**；
-     - 如果需要先异步派发 `architecture` 或 `documentor` 评审：先派发评审并简明说明“待评审后裁定”后结束本回合，等评审结果返回唤醒新回合后，再调用 `lody_session_chat` 将最终裁定发送给对应的 `planner`。
+     - 如果需要先异步派发 `architecture` 评审：先派发评审并简明说明“待评审后裁定”后结束本回合，等评审结果返回唤醒新回合后，再调用 `lody_session_chat` 将最终裁定发送给对应的 `planner`。
 4. **避免循环回复**：
    - `planner` 主动调用 `lody_session_chat` 向 `orchestrator` 上报验收结论或升级报告后，系统会将 `orchestrator` 该回合的回复自动返回给 `planner`。如果其中**不包含针对本组的新裁定或新返工指令**（例如仅确认已收到、正在等待其他角色评审，或正在推进后续子任务组），`planner` 必须立即停止本回合，**严禁再次回复或重复上报**。
 
