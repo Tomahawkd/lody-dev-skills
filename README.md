@@ -50,12 +50,12 @@ lody-dev-skills/
 |---|---|---|
 | `lody-orchestrator` | 全局统筹、拆分子任务组、跨组裁定、整体验收，以及验收后合入前派发 `coder` 与 `documentor` 做清理和文档整理 | 全部 4 份（`expression-and-handoff`、`workspace-and-quality`、`rework-limits`、`lody-orchestration`） |
 | `lody-planner` | 单个业务子任务组规划拆解、子页签调度、组内返工裁定与组级验收 | 全部 4 份 |
-| `lody-architecture` | 整体技术方案设计与实现架构一致性独立审查 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
-| `lody-coder` | 按 `planner` 指派实现功能与修复缺陷，并在验收后合入前受 `orchestrator` 指派执行代码与工作区侧收尾清理 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
-| `lody-tester` | 验证方案设计、测试编写与独立执行验收 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
-| `lody-reviewer` | 正确性与回归风险的独立只读审查（附带低优先级安全检查） | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
-| `lody-documentor` | 仅在整体验收后、合入之前受 `orchestrator` 派发（与 `coder` 分工协同）执行仓库正式文档整理归档与文档侧清理 | `expression-and-handoff`、`workspace-and-quality`、`lody-orchestration` |
-| `lody-explorer` | 快速只读代码与资料检索取证 | `expression-and-handoff`、`lody-orchestration` |
+| `lody-architecture` | 整体技术方案设计与实现架构一致性独立审查 | `expression-and-handoff`、`workspace-and-quality` |
+| `lody-coder` | 按 `planner` 指派实现功能与修复缺陷，并在验收后合入前受 `orchestrator` 指派执行代码与工作区侧收尾清理 | `expression-and-handoff`、`workspace-and-quality` |
+| `lody-tester` | 验证方案设计、测试编写与独立执行验收 | `expression-and-handoff`、`workspace-and-quality` |
+| `lody-reviewer` | 正确性与回归风险的独立只读审查（附带低优先级安全检查） | `expression-and-handoff`、`workspace-and-quality` |
+| `lody-documentor` | 仅在整体验收后、合入之前受 `orchestrator` 派发（与 `coder` 分工协同）执行仓库正式文档整理归档与文档侧清理 | `expression-and-handoff`、`workspace-and-quality` |
+| `lody-explorer` | 快速只读代码与资料检索取证 | `expression-and-handoff` |
 
 ## 使用方式
 
