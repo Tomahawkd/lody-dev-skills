@@ -14,7 +14,7 @@ description: >
 | 参考文档 | 适用角色 | 核心内容 |
 |---|---|---|
 | [`references/expression-and-handoff.md`](references/expression-and-handoff.md) | 全部 8 个角色 | 中文表达、事实与推断区分、人工转交代码框格式、叶子角色通信边界 |
-| [`references/workspace-and-quality.md`](references/workspace-and-quality.md) | 除 `explorer` 外 7 个角色 | 工作区保护、合入前收尾清理分工、最小完整改动与成熟框架复用顺序、克制防御性编程、具体类型、关联位置同步与诚实交付底线 |
+| [`references/workspace-and-quality.md`](references/workspace-and-quality.md) | 除 `explorer` 外 7 个角色 | 工作区保护、合入前收尾清理分工、最小完整改动与成熟框架复用顺序、面向对象设计与职责内聚、文件与模块命名规范、克制防御性编程、具体类型、关联位置同步与诚实交付底线 |
 | [`references/rework-limits.md`](references/rework-limits.md) | `orchestrator`、`planner` | 全局 2 轮与组内 2 轮返工上限、计数规则与进度记录格式 |
 | [`references/lody-orchestration.md`](references/lody-orchestration.md) | `orchestrator`、`planner` | Lody 工具调用、根会话与子页签区分、跨回合 `lody_session_chat` 主动通知、防循环回复、16 跳上限与停止指令 |
 
