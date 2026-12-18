@@ -17,10 +17,10 @@
 | 发起方 | 目标角色 | `useCurrentSessionAsParent` | `workContext` | 说明 |
 |---|---|---|---|---|
 | `orchestrator` | `planner` | **必须 `false`** | **必须显式传入**（省略会退化为无代码的 `chat`） | 建侧边列表根会话以便其下再建子页签。同机串行或写入无交集传 `{ kind: "local", projectId, worktree: false }`；同机并行有写入／构建干扰传 `worktree: true, branch`；GitHub 或跨机器传对应配置 |
-| `orchestrator` | 直属 `architecture`／`explorer`／`tester`／`reviewer`，以及验收后合入前直属 `coder`／`documentor` | 同机共享目录传 **`true`** | **禁止传入** | 子页签，自动共享当前目录与未提交改动；`documentor` 仅整体验收后合入前派发，其他阶段不调用 |
+| `orchestrator` | 直属 `architecture`／`explorer`／`tester`／`reviewer`，以及验收后合入前直属 `coder`／`documentor`（或用户明确授权的纯 Git 交付直属 `coder`） | 同机共享目录传 **`true`** | **禁止传入** | 子页签，自动共享当前目录与未提交改动；`documentor` 仅整体验收后合入前派发，其他阶段不调用 |
 | `planner` | 组内 `coder`／`tester`／`reviewer`／`architecture`／`explorer` | 同机必须 **`true`** | **禁止传入** | `planner` 须确认自身是侧边根会话；若误建为子页签立即报错停止，不绕过 |
 
-- **角色禁区**：`orchestrator` 在开发与验收阶段严禁直调 `coder` 开发／修复业务功能（仅整体验收后合入前可直派 `coder` 与 `documentor` 收尾清理和文档整理），非收尾阶段不调 `documentor`，严禁递归建 `orchestrator`；`planner` 严禁建 `planner`、`orchestrator` 或 `documentor`。
+- **角色禁区**：`orchestrator` 在开发与验收阶段严禁直调 `coder` 开发／修复业务功能或绕过 `planner` 与独立审查修改代码／测试（仅整体验收后合入前可直派 `coder` 与 `documentor` 收尾清理和文档整理，或在用户明确授权时直派 `coder` 仅做无代码语义改动的纯 Git 分支拆分／集成），非收尾阶段不调 `documentor`，严禁递归建 `orchestrator`；`planner` 严禁建 `planner`、`orchestrator` 或 `documentor`。
 - **新建 vs 复用**：新子任务组、新实现批次、新一轮正式返工、首次独立审查、新范围调查或合入前 `coder`／`documentor` 收尾会话用 `lody_session_create`；向已有 `planner` 下达全局裁定／恢复／澄清，或在同指派内对已有子页签澄清／行级微调／定向复查用 `lody_session_chat`。持续维护任务与 `sessionId` 映射避免重复派发。
 
 ## 三、跨回合通知、防循环回复与等待规则
