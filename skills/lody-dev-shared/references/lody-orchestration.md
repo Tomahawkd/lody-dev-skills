@@ -11,7 +11,7 @@
   - 中继角色 `planner` 首回合异步派发子页签后结束回合，`orchestrator` 仅收到**派发确认**且该异步操作已完结；后续子页签唤醒 `planner` 的回合**不会**自动通知 `orchestrator`，因此 `planner` 达成组级验收或需升级裁定时，必须主动调一次 `lody_session_chat` 通知 `orchestrator`。
 - **`REVERSE_CHAT_FORBIDDEN` 与唤醒来源区分**：
   - **对方主动 `lody_session_chat` 唤醒的回合**（如 `planner` 上报升级或验收）：你在本回合直接输出即自动回传给对方，**严禁**在本回合反向 `lody_session_chat` 给该发起方（会触发 `REVERSE_CHAT_FORBIDDEN`，不可重试）；后续由子页签唤醒的新回合主动汇报不属于同回合反向调用。
-  - **己方派发子会话的完成回执回合**（`lody_session_create`／`lody_session_chat` 的异步完成通知）：该次异步操作已经完结，你在本回合直接输出的文本**仅留在当前会话，不会自动回传给已完成的子会话**；若需向该子会话下达后续裁定、澄清或追加指令，**必须显式调用 `lody_session_chat`**（不属于同回合反向调用）。
+  - **己方派发子会话的完成回执回合**（`lody_session_create`／`lody_session_chat` 的异步完成通知，**含 `planner` 首回合未派子页签直接受阻／动工前升级的返回**）：该次异步操作已经完结，你在本回合直接输出的文本**仅留在当前会话，不会自动回传给已完成的子会话**；若需向该子会话下达后续裁定、澄清或追加指令，**必须显式调用 `lody_session_chat`**（不属于同回合反向调用）。
 - **16 跳调用链上限**：无冲突的只读审查尽量用 `items` 批量并行，同批问题合并一次下发；一旦触发 `CHAIN_DEPTH_EXCEEDED` 立即停止派发或重试，严禁新建会话绕过，在本回合输出完整状态与人工转交信息交用户接管。
 
 ## 二、会话位置、目录隔离与复用
@@ -35,7 +35,9 @@
 3. **`orchestrator` 收到后的处理**：
    - 收到派发确认：记下 `planner` `sessionId` 后结束回合等待，不误判为完成／失联，不催促或重派；
    - 收到组级验收通过：核对交付与证据登记主文档并推进后续；若由 `planner` 主动 `lody_session_chat` 触发，处理完直接结束回合，不发纯确认消息；
-   - 收到升级报告（由 `planner` 主动 `lody_session_chat` 触发）：当回合可直接裁定则直接回复自动返回（**严禁本回合反向 `lody_session_chat`**）；若需先异步派 `architecture` 评审，先派评审说明待裁定并结束回合，评审返回后再 `lody_session_chat` 下发裁定；
-   - 收到己方派发子会话（如 `coder`／`tester`／`reviewer`／`architecture`）的**完成回执**：该次操作已完结，直接输出文本**不会回传给该子会话**；若需向其追加裁定或继续执行，必须显式调 `lody_session_chat`（或新建子页签）。
+   - 收到升级报告时**先区分到达渠道**：
+     - 由 `planner` **主动 `lody_session_chat` 触发**：当回合可直接裁定则直接回复自动返回（**严禁本回合反向 `lody_session_chat`**）；若需先异步派 `architecture` 评审，先派评审说明待裁定并结束回合，评审返回后再 `lody_session_chat` 下发裁定；
+     - 由 `planner` **首回合直接受阻／动工前升级经己方 `lody_session_create`（或 `lody_session_chat`）完成回执到达**：原派发操作已完结，直接回复文本**不会回传给 `planner`**，必须在裁定后**显式调用 `lody_session_chat`** 送达裁定以唤醒继续实施；
+   - 收到其他己方派发子会话（如 `coder`／`tester`／`reviewer`／`architecture`）的**完成回执**：同理，该次操作已完结，直接输出文本**不会回传给该子会话**；若需向其追加裁定或继续执行，必须显式调 `lody_session_chat`（或新建子页签）。
 4. **防循环回复**：`planner` 主动上报后，若系统自动返回的 `orchestrator` 回复不含针对本组的新裁定或新返工指令，立即停止本回合，**严禁再回复或重复上报**。
 5. **禁止轮询与停止指令**：派发后结束回合等自动通知，严禁 `wait: true`、轮询 `lody_operation`／`lody_session_status_many` 或读他人正在写的文件，不发致谢／收到等空消息；收到停止指令立即取消运行中的异步操作和子会话活动回合，如实报告范围，迟到通知不恢复任务；归档主会话不会自动归档侧边 `planner` 会话，仅在用户要求时显式归档。
