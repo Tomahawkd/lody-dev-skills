@@ -12,7 +12,7 @@
 - **`REVERSE_CHAT_FORBIDDEN` 与唤醒来源区分**：
   - **对方主动通过 `lody_session_chat` 唤醒的回合**（如 `planner` 上报升级或验收）：你在本回合直接输出即自动回传给对方，**严禁**在本回合反向调用 `lody_session_chat` 给该发起方（会触发 `REVERSE_CHAT_FORBIDDEN`，不可重试）；后续由子页签唤醒的新回合主动汇报不属于同回合反向调用。
   - **己方派发子会话的完成回执回合**（`lody_session_create` 或 `lody_session_chat` 的异步完成通知，**包含 `planner` 首回合未派子页签直接受阻或动工前升级的返回**）：该次异步操作已经完结，你在本回合直接输出的文本**仅留在当前会话，不会自动回传给已完成的子会话**；如需向该子会话下达后续裁定、澄清或追加指令，**必须显式调用 `lody_session_chat`**（不属于同回合反向调用）。
-- **16 跳调用链上限**：无冲突的只读审查尽量用 `items` 批量并行，同批问题合并一次下发；一旦触发 `CHAIN_DEPTH_EXCEEDED` 立即停止派发或重试，严禁新建会话绕过，在本回合输出完整状态与人工转交信息交由用户接管。
+- **16 跳调用链上限**：该上限约束的是跨会话因果派发链深度，无论使用 `lody_session_create` 还是 `lody_session_chat` 均受同一限制约束，不要以“节省跳数”为由把本应新建会话的正式返工改为复用旧 `coder` 会话。无冲突的只读审查尽量用 `items` 批量并行，同批问题合并一次下发；一旦触发 `CHAIN_DEPTH_EXCEEDED` 立即停止派发或重试，严禁新建会话绕过，在本回合输出完整状态与人工转交信息交由用户接管。
 
 ## 二、会话位置、目录隔离与复用
 
@@ -23,7 +23,7 @@
 | `planner` | 组内 `coder`、`tester`、`reviewer`、`architecture`、`explorer` | 同机必须为 **`true`** | **禁止传入** | `planner` 须确认自身是侧边根会话；如果误建为子页签，立即报错并停止，不得绕过 |
 
 - **角色禁区**：`orchestrator` 在开发与验收阶段严禁直接调用 `coder` 开发或修复业务功能，也不得绕过 `planner` 与独立审查去修改代码或测试（仅在整体验收通过后、合入前可直接派发 `coder` 与 `documentor` 做收尾清理和文档整理，或在用户明确授权时直接派发 `coder` 仅做无代码语义改动的纯 Git 分支拆分或集成）；非收尾阶段禁止调用 `documentor`，严禁递归创建 `orchestrator`；`planner` 严禁创建 `planner`、`orchestrator` 或 `documentor`。
-- **新建与复用的区别**：新的子任务组、新的实现批次、新一轮正式返工、首次独立审查、新范围调查，以及合入前 `coder` 和 `documentor` 收尾会话，使用 `lody_session_create` 新建；向已有 `planner` 下达全局裁定、恢复执行或澄清，以及在同一指派内对已有子页签澄清、行级微调或定向复查，使用 `lody_session_chat` 复用。持续维护任务与 `sessionId` 映射，避免重复派发。
+- **新建与复用的区别**：新的子任务组、新的实现批次、新一轮正式返工（包括独立审查给出“需要修改”后的阻塞项修复）、首次独立审查、新范围调查，以及合入前 `coder` 和 `documentor` 收尾会话，使用 `lody_session_create` 新建；向已有 `planner` 下达全局裁定、恢复执行或澄清，在同一指派提交独立审查前对已有子页签澄清或做行级微调，以及对已有 `tester`、`reviewer`、`architecture` 子页签做定向复查，使用 `lody_session_chat` 复用。持续维护任务与 `sessionId` 映射，避免重复派发。
 
 ## 三、跨回合通知、防止循环回复与等待规则
 
